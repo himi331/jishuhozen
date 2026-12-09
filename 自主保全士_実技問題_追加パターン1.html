@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自主保全士 実技演習</title>
+<style>
+:root{--navy:#173b5e;--blue:#1768a8;--bg:#f3f6f9;--green:#147d4b;--red:#b93838;--muted:#637386}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#192b3a;font-family:system-ui,"Yu Gothic",sans-serif}
+main{max-width:780px;margin:24px auto;padding:0 16px}
+.card{background:#fff;border:1px solid #dce4eb;border-radius:16px;padding:24px;box-shadow:0 8px 24px #193b5e12}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 8px;color:var(--navy)}
+.lead{color:var(--muted);margin:0 0 16px;line-height:1.6}
+.tabs{display:flex;gap:10px;margin:18px 0}
+.tab{flex:1;border:1px solid #cbd7e1;background:white;color:var(--navy);border-radius:9px;padding:11px;font:inherit;font-weight:700;cursor:pointer}
+.tab.active{background:var(--navy);border-color:var(--navy);color:white}
+.top{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}
+.track{height:8px;background:#e8eef3;border-radius:8px;margin:10px 0 20px;overflow:hidden}
+.fill{height:100%;background:var(--blue);width:0;transition:width .25s}
+.tag{display:inline-block;padding:5px 10px;border-radius:999px;background:#eaf3fa;color:var(--navy);font-size:13px;font-weight:700}
+.question{font-size:20px;line-height:1.7;margin:18px 0 20px}
+.choices{display:grid;gap:10px}
+.choice{width:100%;text-align:left;border:1px solid #cbd7e1;background:white;border-radius:10px;padding:13px 15px;color:#1a2c3a;font:inherit;line-height:1.55;cursor:pointer}
+.choice:hover:not(:disabled){border-color:var(--blue);background:#f3f9fd}
+.choice:disabled{cursor:default}
+.choice.correct{border-color:var(--green);background:#edf8f1}
+.choice.wrong{border-color:var(--red);background:#fff1f1}
+.feedback{display:none;margin-top:16px;padding:15px;border-radius:10px;line-height:1.65}
+.feedback.show{display:block}
+.feedback.good{background:#edf8f1;border:1px solid #b8e0c8}
+.feedback.bad{background:#fff1f1;border:1px solid #efc2c2}
+.feedback strong{display:block;margin-bottom:5px}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+button.primary,button.secondary{border:0;border-radius:9px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.primary{background:var(--navy);color:white}
+button.primary:hover{background:#24577f}
+button.secondary{background:#e9eef2;color:#30485c}
+button.primary:disabled{opacity:.45;cursor:not-allowed}
+.result{text-align:center;padding:20px 4px}
+.score{font-size:42px;font-weight:800;color:var(--navy);margin:10px}
+.small{font-size:13px;color:var(--muted);line-height:1.6}
+.source{font-size:12px;color:var(--muted);margin-top:20px}
+.source a{color:var(--blue)}
+@media(max-width:520px){main{margin:12px auto}.card{padding:18px}.question{font-size:18px}.actions{flex-direction:column-reverse}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<main><section class="card" id="app" aria-live="polite"></section></main>
+<script>
+const bank={
+"1級":[
+{type:"設備総合効率",q:"計画時間480分、停止時間48分、基準サイクルタイム1分／個、総生産数400個、良品数388個だった。設備総合効率として最も近い値はどれか。",o:["約72.5%","約80.8%","約90.0%","約97.0%"],a:1,e:"時間稼働率は432÷480、性能稼働率は400÷432、良品率は388÷400です。3つの積は388÷480となり、約80.8%です。"},
+{type:"稼働率の分析",q:"設備の計画稼働時間は450分、停止時間は30分だった。稼働中の実生産数は450個、基準サイクルタイムは0.8分／個である。性能稼働率として最も近い値はどれか。",o:["80.0%","85.7%","93.3%","100.0%"],a:1,e:"稼働時間は450−30＝420分です。性能稼働率＝（0.8×450）÷420×100＝約85.7%です。"},
+{type:"ロス分析",q:"設備停止の記録を集計したところ、原因別の停止回数は「材料供給12回」「センサー誤検知5回」「段取り遅れ4回」「その他3回」だった。改善活動の着手として最も適切なものはどれか。",o:["すべての原因に同じ工数をかけて同時に対策する","停止回数が最も多い材料供給を現場で確認し、発生状況と要因を掘り下げて対策候補を検討する","停止時間が分からないので、記録を破棄して再集計する","回数が少ない「その他」から先に対策する"],a:1,e:"まず発生頻度の高い材料供給停止に着目し、現物・現場・事実を確認して原因を絞ります。回数だけで原因を決めつけず、停止時間や影響度も確認して優先順位を見直します。"},
+{type:"故障再発防止",q:"同じ軸受が短期間に焼き付く故障を繰り返している。再発防止策を決める前に優先すべき進め方はどれか。",o:["軸受の交換周期を短くすることだけを決める","担当者に注意を促し、作業手順は変えない","故障時の状況を記録し、油種・給油量・芯出し・荷重・異物混入などを現物で確認して原因を検証する","次回の故障までデータを取らずに運転する"],a:2,e:"交換だけで終えず、発生条件と現物を調べます。潤滑、取付、芯出し、荷重などを検証し、原因に対応した恒久対策と効果確認につなげます。"},
+{type:"自主保全基準",q:"清掃点検中に同じ箇所で油漏れが何度も見つかるが、担当者によって記録や報告の基準が異なる。リーダーとして最も適切な対応はどれか。",o:["漏れの量や場所にかかわらず、すべて直ちに設備を停止する","漏れの判定基準、記録方法、報告先、処置区分を現物に合わせて明確にし、関係者で運用を確認する","経験の長い作業者の判断を正式な基準とする","漏れを拭き取る作業だけを標準化する"],a:1,e:"正常・異常の判定基準と処置の流れを具体化し、作業者間で判断をそろえます。停止の要否を含む対応は設備・職場の安全基準に従って定めます。"},
+{type:"点検方法の改善",q:"点検対象のボルトがカバーの奥にあり、現状の目視点検では緩みを確認しにくい。点検の実効性を高める案として最も適切なものはどれか。",o:["目視点検の頻度だけを増やす","安全性と設備設計を確認したうえで、点検窓・合いマークなど確認しやすい方法を検討し、基準に反映する","点検記録を残し、確認できなくても実施済みにする","作業者に手探りで確認するよう指示する"],a:1,e:"点検しにくさの原因を改善し、誰でも確実に確認できる方法を検討します。改造や合いマークの適用は、安全・品質・設備への影響を確認してから標準化します。"},
+{type:"改善の優先順位",q:"改善テーマ候補が複数ある。Aは発生頻度が高く軽微な停止、Bは頻度は低いが安全リスクが大きい異常、Cは外観上の汚れである。着手テーマの決め方として最も適切なものはどれか。",o:["発生頻度だけを比べ、Aを必ず最優先にする","安全リスクを含む影響度、発生頻度、緊急性を評価し、職場の基準に沿って優先順位を決める","作業時間が短いCを優先し、他は後回しにする","担当者が最も関心を持つテーマを選ぶ"],a:1,e:"改善の優先順位は頻度だけでは決められません。安全・品質・生産への影響や緊急性を含め、職場のリスク評価基準に沿って判断します。"},
+{type:"初期清掃と発生源対策",q:"清掃後すぐに切粉がたまる箇所がある。清掃負荷を下げ、設備状態を維持するための対策として最も適切なものはどれか。",o:["清掃回数を増やし、切粉の発生原因は調べない","発生源と飛散経路を確認し、発生源対策やカバー改善を行ったうえで、清掃・点検基準を見直す","清掃担当者を固定して他の人は関与しない","切粉がたまる場所を点検対象から外す"],a:1,e:"清掃だけを繰り返すのではなく、発生源や飛散経路を調べて根本側を改善します。改善後に清掃性と点検性を確認し、基準を更新します。"},
+{type:"保全指標の計算",q:"ある設備のMTBFが490時間、MTTRが10時間だった。修理可能な設備の固有アベイラビリティ（MTBF÷（MTBF＋MTTR））として最も近い値はどれか。",o:["約95.0%","約98.0%","約99.5%","約100.0%"],a:1,e:"490÷（490＋10）×100＝98.0%です。指標は前提となる時間の定義をそろえて比較します。"},
+{type:"効果確認と標準化",q:"改善でチョコ停が減ったように見えるが、同じ時期に生産量と品種構成も変わっていた。改善効果を適切に確認する方法はどれか。",o:["改善後の停止回数だけを改善前と比較する","生産量や品種などの条件をそろえるか補正し、停止頻度・停止時間と品質・安全への影響を確認して、効果が続けば標準に反映する","作業者の感想を聞き、効果ありと判定する","停止が一度でも発生したら改善は失敗とする"],a:1,e:"比較条件が違うと改善効果を正しく判断できません。生産量などを考慮して指標を比べ、品質・安全への影響と効果の継続を確認したうえで標準化します。"}
+],
+"2級":[
+{type:"異常発見と報告",q:"日常点検中、配管の継手から油がにじんでいるのを発見した。最も適切な対応はどれか。",o:["油を拭き取り、次の点検まで記録しない","安全を確保して漏れの状態・場所を確認し、決められた方法で記録・報告する","工具があれば、運転中に継手を強く締める","油が少量なので、そのまま運転を続ける"],a:1,e:"まず安全を確保し、異常の場所や状態を確認します。作業者の判断で危険な処置をせず、基準に従って記録・報告し、必要な処置につなげます。"},
+{type:"MTBFの計算",q:"設備の稼働時間が1,200時間、故障回数が4回だった。MTBF（平均故障間隔）はどれか。",o:["100時間","300時間","600時間","4,800時間"],a:1,e:"MTBF＝稼働時間÷故障回数です。1,200÷4＝300時間となります。"},
+{type:"給油作業",q:"給油作業を誰が行っても同じ状態に保つため、給油基準に明記する内容として最も適切なものはどれか。",o:["担当者の経験年数だけ","給油箇所、油種、給油量、周期、作業時の注意事項","給油を実施した月だけ","異常が出た場合に限り、担当者が油種を選ぶ"],a:1,e:"給油箇所・油種・量・周期を明確にし、作業方法や注意点もそろえることで、給油漏れや誤給油を防ぎます。"},
+{type:"MTTRの計算",q:"ある設備の修理時間の合計が12時間、故障件数が6件だった。MTTR（平均修理時間）はどれか。",o:["1時間","2時間","6時間","72時間"],a:1,e:"MTTR＝修理時間の合計÷故障件数です。12÷6＝2時間となります。"},
+{type:"点検結果への対応",q:"点検中、ベルトに普段と異なる亀裂を見つけた。最も適切な対応はどれか。",o:["異常を記録し、基準に従って上司・保全担当へ報告し、必要な処置を確認する","亀裂が小さいので記録せず、運転を続ける","自分でベルトを外し、交換してから報告する","次回点検で亀裂が大きくなっているか確認する"],a:0,e:"異常を見つけたら、状態を記録して所定のルールで報告します。処置の要否や運転継続の判断は、基準と担当者の指示に従います。"},
+{type:"不良品の処置",q:"工程内で不良品が見つかった。後工程への流出を防ぐために最初に行う対応として最も適切なものはどれか。",o:["良品と混ざらないよう識別・隔離し、影響範囲を確認して所定の方法で報告する","原因が分かるまで同じ条件で生産を続ける","後工程の担当者に良否判定を任せる","手直しすれば使えると考え、記録せずに流す"],a:0,e:"不良品を識別・隔離して流出を防ぎ、影響範囲を確認します。その後、職場のルールに従って報告・処置します。"},
+{type:"清掃・点検",q:"清掃後、機械の同じ場所に毎回油汚れが見つかる。次の対応として最も適切なものはどれか。",o:["汚れを清掃し、発生箇所を記録して漏れや異常の有無を確認・報告する","汚れを隠すため、周囲にウエスを置く","毎回清掃すれば問題ないので、発生源は確認しない","油汚れを異常と判断し、担当者へ連絡せず設備を分解する"],a:0,e:"繰り返す汚れは発生源の異常を示す可能性があります。清掃だけで終えず、発生箇所を確認・記録し、定められた方法で報告します。"},
+{type:"時間稼働率の計算",q:"計画時間が420分、停止時間が42分だった。時間稼働率として最も近い値はどれか。",o:["80%","85%","90%","95%"],a:2,e:"時間稼働率＝（計画時間−停止時間）÷計画時間×100です。（420−42）÷420×100＝90%となります。"},
+{type:"点検基準の見直し",q:"点検表に「異音がないこと」と書かれているが、作業者によって判定が分かれる。基準の見直しとして最も適切なものはどれか。",o:["各作業者が経験で判断するようにする","音の種類や確認方法、異常時の報告先などを具体化し、作業者間で確認する","点検項目を削除する","異音が出たときだけ点検を実施する"],a:1,e:"誰が点検しても同じ判断ができるよう、確認方法や判定の目安、異常時の対応を具体的にします。必要に応じて現場で実際に確認します。"},
+{type:"実績の記録",q:"設備の停止が発生した。再発防止に役立つ記録として、最も適切なものはどれか。",o:["停止した日時、現象、停止時間、運転条件、実施した処置を記録する","原因が確定するまで記録を保留する","担当者の感想だけを記録する","停止時間だけ記録し、現象や処置は残さない"],a:0,e:"日時・現象・停止時間・運転条件・処置などを事実に基づいて記録すると、原因分析や再発防止に活用できます。"}
+]
+};
+
+const app=document.getElementById("app");
+let level="1級", list=[...bank[level]], index=0, score=0, misses=[], locked=false, reviewMode=false;
+
+function render(){
+ if(index>=list.length){showResult();return}
+ locked=false;
+ const q=list[index];
+ app.innerHTML=`<h1>自主保全士 実技演習</h1>
+ <p class="lead">各級10問です。選択肢を押すと、正誤と解説が表示されます。</p>
+ <div class="tabs">
+  <button class="tab ${level==="1級"?"active":""}" id="tab1">1級</button>
+  <button class="tab ${level==="2級"?"active":""}" id="tab2">2級</button>
+ </div>
+ <div class="top"><span>${reviewMode?"復習 ":""}${index+1} / ${list.length} 問</span><span>正解 ${score} 問</span></div>
+ <div class="track"><div class="fill" style="width:${index/list.length*100}%"></div></div>
+ <span class="tag">${level}　｜　実技・${q.type}</span>
+ <div class="question">問${index+1}. ${q.q}</div>
+ <div class="choices" id="choices"></div>
+ <div class="feedback" id="feedback" role="status"></div>
+ <div class="actions"><button class="secondary" id="restart">この級を最初から</button><button class="primary" id="next" disabled>${index===list.length-1?"結果を見る":"次の問題へ"}</button></div>
+ <p class="source">公式試験の概要では、学科・実技を合わせて120分、実技は10課題程度です。<a href="https://www.jishuhozenshi.jp/test/" target="_blank" rel="noopener">公式の試験概要</a><br>この演習問題は出題範囲を参考に作成したオリジナル問題です。</p>`;
+ document.getElementById("tab1").onclick=()=>switchLevel("1級");
+ document.getElementById("tab2").onclick=()=>switchLevel("2級");
+ const box=document.getElementById("choices");
+ q.o.forEach((text,i)=>{
+  const b=document.createElement("button");
+  b.className="choice";
+  b.textContent=String.fromCharCode(65+i)+"　"+text;
+  b.onclick=()=>choose(i);
+  box.appendChild(b);
+ });
+ document.getElementById("next").onclick=()=>{index++;render()};
+ document.getElementById("restart").onclick=restart;
+}
+function choose(i){
+ if(locked)return;
+ locked=true;
+ const q=list[index], correct=i===q.a;
+ if(correct)score++;
+ else if(!reviewMode)misses.push(q);
+ document.querySelectorAll(".choice").forEach((b,j)=>{
+  b.disabled=true;
+  if(j===q.a)b.classList.add("correct");
+  else if(j===i)b.classList.add("wrong");
+ });
+ const f=document.getElementById("feedback");
+ f.className="feedback show "+(correct?"good":"bad");
+ f.innerHTML=`<strong>${correct?"正解です！":"不正解です。正解は "+String.fromCharCode(65+q.a)+" です。"}</strong><div><b>解説：</b>${q.e}</div>`;
+ document.getElementById("next").disabled=false;
+ document.querySelector(".fill").style.width=((index+1)/list.length*100)+"%";
+}
+function switchLevel(nextLevel){
+ level=nextLevel;list=[...bank[level]];index=0;score=0;misses=[];reviewMode=false;render();
+}
+function restart(){
+ list=[...bank[level]];index=0;score=0;misses=[];reviewMode=false;render();
+}
+function showResult(){
+ const pct=Math.round(score/list.length*100);
+ app.innerHTML=`<div class="result"><h1>${level} 実技演習 終了</h1>
+ <p class="lead">${reviewMode?"復習結果":"今回の結果"}</p>
+ <div class="score">${score} / ${list.length}</div><p>${pct}% 正解</p>
+ <p class="small">この演習は出題範囲を参考にしたオリジナル問題です。公式試験の合否判定を示すものではありません。間違えた問題は解説と公式テキスト・過去問で復習してください。</p>
+ <div class="actions" style="justify-content:center;flex-wrap:wrap">
+  <button class="primary" id="again">この級をもう一度</button>
+  ${!reviewMode&&misses.length?'<button class="secondary" id="retry">間違えた問題を復習（'+misses.length+'問）</button>':''}
+  <button class="secondary" id="other">もう一方の級へ</button>
+ </div>
+ <p class="source"><a href="https://www.jishuhozenshi.jp/questions/" target="_blank" rel="noopener">公式の過去問題・正解はこちら</a></p></div>`;
+ document.getElementById("again").onclick=restart;
+ document.getElementById("other").onclick=()=>switchLevel(level==="1級"?"2級":"1級");
+ const retry=document.getElementById("retry");
+ if(retry)retry.onclick=()=>{
+  list=[...misses];index=0;score=0;reviewMode=true;render();
+ };
+}
+render();
+</script>
+</body>
+</html>
